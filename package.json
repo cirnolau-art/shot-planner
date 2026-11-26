@@ -1,0 +1,23 @@
+{
+  "name": "shot-planner",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "FramePlan browser-based studio lighting planner",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cirnolau-art/shot-planner.git"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.cjs",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "three": "0.187.0"
+  }
+}

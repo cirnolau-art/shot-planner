@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="在浏览器中规划摄影棚的相机、灯光和人物站位，实时预览布光效果。">
+  <title>FramePlan · 摄影棚布光规划器</title><link rel="stylesheet" href="shot-planner.css">
+</head>
+<body>
+<header class="topbar"><div class="brand"><span class="brand-mark">✦</span><div><strong>FRAMEPLAN</strong><small>摄影棚布光规划器</small></div></div><div class="top-actions"><div class="theme-toggle"><button class="theme-btn active" data-theme="light">☼</button><button class="theme-btn" data-theme="dark">☾</button></div><button id="resetBtn" class="ghost">重置场景</button><button id="saveBtn" class="primary">导出场景</button></div></header>
+<section class="preview-card" id="previewCard" aria-label="人物预览浮窗">
+  <header class="preview-head">
+    <button class="preview-drag-handle" id="previewDragHandle" type="button" aria-label="移动人物预览浮窗，使用方向键" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight" title="拖动标题栏移动浮窗">
+      <span class="eyebrow">人物预览</span>
+      <strong id="previewName">选择人物查看补光</strong>
+    </button>
+    <div class="preview-actions">
+      <button class="tiny-btn" id="collapsePreview" type="button" aria-controls="previewBody" aria-expanded="true" title="收起人物预览浮窗">收起</button>
+      <button class="tiny-btn" id="expandPreview" type="button" aria-controls="previewBody" aria-expanded="false" title="放大人物预览">放大</button>
+    </div>
+  </header>
+  <div class="preview-body" id="previewBody">
+    <div class="portrait">
+      <canvas id="preview3d" width="520" height="300" aria-label="人物三维布光预览" data-state="loading"></canvas>
+      <p id="previewStatus" role="status">正在加载 3D 预览…</p>
+      <span class="portrait-caption">拖动旋转 · 滚轮缩放 · 光照示意</span>
+    </div>
+    <div class="preview-stats"><span>面部补光 <b id="faceFill">—</b></span><span>发丝轮廓 <b id="hairRim">—</b></span></div>
+  </div>
+</section>
+<main class="app">
+  <aside class="sidebar"><div class="section-label">工作区</div><div class="mode-tabs"><button class="mode active">编辑</button><button class="mode">布光</button><button class="mode">预览</button></div><div class="section-label">工具</div><div class="tools"><button class="tool active" data-tool="select"><span>↖</span>选择 / 移动</button><button class="tool" data-tool="camera"><span>◉</span>添加相机</button><button class="tool" data-tool="person"><span>♙</span>添加人物</button><button class="tool" data-tool="prop"><span>◇</span>添加物品</button><button class="tool" data-tool="light"><span>☼</span>添加灯光</button><button class="tool" data-tool="measure"><span>↔</span>标尺测量</button></div><div class="section-label space-label">场景文件</div><button class="side-action" id="importBtn">⇧　导入 SVG 平面图</button><button class="side-action" id="loadBtn">↙　载入 JSON 场景</button><input id="svgFile" type="file" accept=".svg,image/svg+xml" hidden><input id="jsonFile" type="file" accept=".json" hidden><div class="help"><div class="help-title">操作提示</div><p>拖动对象移动位置<br>拖动圆形手柄旋转相机 / 灯光<br>滚轮缩放 · 灯光可独立开关</p></div></aside>
+  <section class="workspace"><div class="canvas-wrap"><canvas id="plan"></canvas><div class="scene-title"><span>STUDIO A</span><small>SHOOTING PLAN / 01</small></div><div class="canvas-hud"><span id="zoomLabel">100%</span><span>·</span><span>滚轮缩放</span></div></div><div class="bottom-bar"><span><i class="legend camera"></i>相机</span><span><i class="legend wall"></i>墙体</span><span><i class="legend object"></i>人物 / 物品</span><span><i class="legend light"></i>灯光</span><span class="coords" id="coords">X 0.0m　Y 0.0m</span></div></section>
+  <aside class="inspector"><div class="inspector-head"><div><span class="eyebrow">场景属性</span><h2 id="inspectorTitle">空间设置</h2></div><span class="pill">LIVE</span></div><div class="field-grid"><label>空间宽度<input id="roomW" type="number" step="0.1" value="12.4"><span>m</span></label><label>空间深度<input id="roomH" type="number" step="0.1" value="7.4"><span>m</span></label></div><div class="divider"></div><div id="cameraPanel"><div class="eyebrow">当前相机</div><div class="camera-card"><div class="camera-icon">◉</div><div><strong>主相机</strong><small>ARRI ALEXA 35 · 全画幅</small></div><button id="deleteSelected" class="icon-btn">⌫</button></div><label class="field">焦段（mm）<input id="focal" type="number" min="8" max="400" step="1" value="35"></label><label class="field">传感器</label><div class="segmented" id="sensorSeg"><button data-sensor="36" class="selected">全画幅</button><button data-sensor="23.5">APS-C</button><button data-sensor="17.3">M4/3</button></div><div class="stat-row"><div><span>水平视角</span><strong id="fov">54.4°</strong></div><div><span>视野宽度 @ 5m</span><strong id="viewWidth">5.1m</strong></div></div></div><div class="divider"></div><div id="lightPanel" class="light-panel"><div class="object-list-head"><span class="eyebrow">灯光系统</span><button id="allLights" class="text-btn">全部开启</button></div><div class="light-summary"><span class="summary-orb"></span><div><strong id="lightCount">0 盏灯</strong><small>色温混合 · 近似物理</small></div><span id="totalPower">0 W</span></div><p id="lightSelectionName" class="light-selection">未选中灯光：以下参数用于添加新灯</p><div class="light-fields"><label>类型<select id="lightType"><option value="spot">聚光灯</option><option value="panel">面光源</option><option value="tube">条形灯</option><option value="window">窗光</option><option value="ring">环形灯</option></select></label><label>功率<input id="lightPower" type="number" min="1" step="10" value="600"><span>W</span></label><label>色温<input id="lightTemp" type="number" min="1800" max="12000" step="100" value="5600"><span>K</span></label><label>光束角<input id="lightBeam" type="number" min="5" max="180" step="1" value="45"><span>°</span></label>
+<label>灯头高度<input id="lightHeight" type="number" min="0" max="30" step="0.1" value="2.6"><span>m</span></label>
+<label>俯仰角<input id="lightPitch" type="number" min="-90" max="90" step="1" value="30"><span>°</span></label>
+</div><div class="light-mount-sliders">
+<label for="lightHeightRange">高度调节 <small>0–30 m</small></label><input id="lightHeightRange" type="range" min="0" max="30" step="0.1" value="2.6" aria-label="灯头高度滑杆">
+<label for="lightPitchRange">俯仰调节 <small>−90°–90°</small></label><input id="lightPitchRange" type="range" min="-90" max="90" step="1" value="30" aria-label="灯光俯仰滑杆">
+<p>高度为灯头中心到地面的距离。<br>0° 水平 · 正值向下 · 负值向上</p>
+</div></div><div class="divider"></div><div class="object-list-head"><span class="eyebrow">场景对象</span><button id="clearObjects" class="text-btn">清空</button></div><div id="objectList" class="object-list"></div></aside>
+</main><script src="shot-planner.js"></script><script defer src="shot-planner-3d.bundle.js" onerror="document.getElementById('previewStatus').textContent='3D 资源加载失败，请保留网页同目录的 shot-planner-3d.bundle.js 文件。'"></script>
+</body></html>
